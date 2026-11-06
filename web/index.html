@@ -224,7 +224,7 @@ function vInicio(){
    <div class="track" id="track"></div><div class="hs-prog" id="prog"><i></i></div>
    <div class="hs-nav"><button class="hs-btn" id="prev" aria-label="Anterior">‹</button><div class="dots" id="dots"></div><button class="hs-btn" id="next" aria-label="Siguiente">›</button></div></section>
    <p class="hs-note">Cuenta los diputados actuales en todas las votaciones nominales cargadas (2024 a hoy). Toca un diputado para ver su historial.</p>`;
-  const n=SLIDES.length,DUR=8000;let timer=null,auto=true;
+  let n=SLIDES.length,S=SLIDES;const DUR=8000;let timer=null,auto=true;
   const alive=()=>document.getElementById('hero');
   const countUp=el=>{const to=+el.dataset.to;if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=to;return}
     const t0=performance.now(),d=1100;const f=t=>{if(!el.isConnected)return;const p=Math.min(1,(t-t0)/d);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
@@ -238,13 +238,14 @@ function vInicio(){
   const pintar=()=>{
     $('#hchips').innerHTML=[['*','Todas las votaciones'],['L','Solo leyes y decretos']].map(([k,l])=>`<button class="chip ${st.t===k?'on':''}" data-t="${k}">${l}</button>`).join('');
     document.querySelectorAll('#hchips .chip').forEach(b=>b.onclick=()=>{st.t=b.dataset.t;pintar()});
-    $('#track').innerHTML=SLIDES.map(s=>{const {top,tot,empate}=rankear(s.k,st.t),w=top[0],p=(w.n/tot*100).toFixed(1).replace(/\.0$/,'');
+    S=SLIDES.filter(s=>rankear(s.k,st.t).top[0].n>0);n=S.length; /* sin récord (p. ej. nadie se ha abstenido) no hay slide */
+    $('#track').innerHTML=S.map(s=>{const {top,tot,empate}=rankear(s.k,st.t),w=top[0],p=(w.n/tot*100).toFixed(1).replace(/\.0$/,'');
       return `<article class="sl sl-${s.k}"><div><span class="sl-badge"><span class="em">${s.em}</span>${s.tag}</span>
        <a class="sl-who" href="#/diputado/${w.i}">${photo(w.i,'xl','ring-'+s.k)}<div><div class="sl-name">${esc(D[w.i].n)}</div><div class="sl-party">${D[w.i].bi?logo(D[w.i].bi,D[w.i].b,'sm'):''}${esc(D[w.i].b)}</div></div></a>
        <div class="sl-big"><span class="cu" data-to="${w.n}">0</span><small>${s.unit}</small></div>
        <p class="sl-fun">${s.fun(p)}</p>${empate?`<p class="sl-tie">Empatado con ${empate} diputado${empate>1?'s':''} más.</p>`:''}</div>
        <ol class="sl-rank"><h3>Los 5 primeros</h3>${top.map((x,j)=>`<li><a href="#/diputado/${x.i}"><span class="pos">${j+1}</span>${photo(x.i,'','ring-'+s.k)}<span class="rn"><span>${esc(D[x.i].n)}</span><span class="pt">${D[x.i].bi?logo(D[x.i].bi,D[x.i].b):''}<em>${esc(D[x.i].b)}</em></span></span><b>${x.n}</b><span class="rb"><i style="width:${x.n/(w.n||1)*100}%"></i></span></a></li>`).join('')}</ol></article>`}).join('');
-    $('#dots').innerHTML=SLIDES.map(s=>`<button aria-label="${s.tag}" title="${s.tag}"></button>`).join('');
+    $('#dots').innerHTML=S.map(s=>`<button aria-label="${s.tag}" title="${s.tag}"></button>`).join('');
     document.querySelectorAll('#dots button').forEach((b,j)=>b.onclick=()=>{auto=false;ir(j)});
     ir(st.s)};
   $('#prev').onclick=()=>{auto=false;ir(st.s-1)};$('#next').onclick=()=>{auto=false;ir(st.s+1)};
