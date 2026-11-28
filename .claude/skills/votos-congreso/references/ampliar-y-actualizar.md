@@ -27,7 +27,8 @@ Todos los comandos se ejecutan desde la raíz del proyecto (`PYTHONIOENCODING=ut
 
 1. `python scraper/estado.py` para ver la fecha del último dato.
 2. `votos --from <fecha del último dato> --to <hoy>`; correr; importar; `python scraper/resolver_alias.py` (une nombres escritos distinto; si aparece algún AMBIGUO o un exdiputado nuevo, revisarlo).
-3. `iniciativas` (sin `--tokens`: toma las citadas en votos que aún no tienen detalle); correr; importar. Así llegan los decretos nuevos con su número oficial.
+   - Si `resolver_alias.py` deja como exdiputado a alguien que sigue votando, el sitio le cambió el nombre (en nov. 2026 «Ralda Conde Guillermo Antonio» pasó a ser «Willy Ralda»). Agregarlo a `MANUALES` en `resolver_alias.py`. Y si un diputado deja de estar en la lista oficial (lo sustituyó otro), `importar_roster.py` no lo borra: pasarlo a mano a `bloque='EX-DIPUTADO (bloque no disponible)', bloque_id=0` (así quedó Julio César Portillo Paz, al que sustituyó Marvin Rivas Castañeda desde el 10/11/2026).
+3. `iniciativas --tokens <las citadas en las votaciones nuevas>`: sacarlas de la base (`votaciones.iniciativa` con fecha posterior al último dato y sin `iniciativa_detalle`). Sin `--tokens`, e incluso con `--solo-listadas`, vuelve a sondear ~30 iniciativas viejas de 2024 que nunca aparecen y tarda ~1 h (pasó el 2026-11-28). La forma general queda solo para una revisión completa. Forma general: `iniciativas` (sin `--tokens`: toma las citadas en votos que aún no tienen detalle); correr; importar. Así llegan los decretos nuevos con su número oficial.
 4. Cada 2 semanas o cuando salgan decretos: `decretos`; correr; `cruzar_decretos.py` (solo completa lo que el paso 3 no resolvió).
 5. Si `estado.py` muestra leyes nuevas sin resumen: `pdf`; correr; `importar_pdf.py`; redactar (ver `resumenes-leyes.md`); `python scraper/resumenes_leyes.py`.
 6. Cada mes: `roster`; correr; `importar_roster.py`. Si hay diputados sin foto local: `imagenes` por lotes.

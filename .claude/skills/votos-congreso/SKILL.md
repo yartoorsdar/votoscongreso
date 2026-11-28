@@ -43,6 +43,15 @@ Todos los comandos se corren desde la raíz del proyecto. Los detalles están en
 4. Al terminar (`state: 'terminado'`): `await window.__export()` como última expresión. La respuesta se guarda sola en disco y trae la ruta.
 5. `python scraper/importar_<tipo>.py [ruta]` (sin ruta usa la más reciente). Luego `python scraper/estado.py`.
 
+### Alternativa probada: correrlo en el mini PC (sin usar esta PC)
+
+Probado el 2026-11-28 con la actualización completa: el Chrome real con ventana del mini PC (`rodrigo@192.168.0.20`, sesión GNOME) SÍ pasa el filtro del Congreso. Así no carga la PC Windows:
+1. Pausar las tareas del mini PC si el usuario lo pide: `systemctl --user stop` de sus servicios y timers propios; la lista va a `~/.cache/servicios-pausados.txt` para reanudarlos al final con `systemctl --user start $(cat ...)`. El shell del mini PC es fish: envolver los comandos en `bash -c "..."`.
+2. Abrir Chrome con perfil aparte y puerto de depuración (variables `XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus`): `google-chrome-stable --ozone-platform=wayland --user-data-dir=$HOME/.cache/chrome-congreso --remote-debugging-port=9222 --no-first-run https://www.congreso.gob.gt/`.
+3. Copiar `scraper/cdp.py` a `/tmp/` del mini PC. Cada paso es `ssh ... 'python3 /tmp/cdp.py' < codigo.js`, el equivalente a javascript_tool. Generar el código con `PYTHONIOENCODING=utf-8 python scraper/preparar_js.py ...`, porque sin eso las tildes rompen el UTF-8.
+4. Exportar: `echo 'await window.__export()' | ssh ... 'python3 /tmp/cdp.py --salida /tmp/x.json'`, `scp` del archivo e `importar_<tipo>.py <ruta>`.
+5. Al terminar, cerrar ese Chrome. No usar `pkill -f chrome-congreso` dentro de `ssh '...'`, porque mata la propia sesión ssh: usar `kill` con el PID de `ps`. Luego reanudar las tareas.
+
 Si el panel del navegador se cierra («Preview not found»), reabrir con `preview_start` y una URL del Congreso (`navigate` solo no basta) y volver a lanzar el mismo código: retoma desde lo guardado en IndexedDB.
 
 ## Cómo trabajar con este usuario

@@ -13,6 +13,11 @@ from db import conn
 
 PARTICULAS = {"de", "del", "la", "las", "los", "y"}
 
+# Casos que la regla no puede unir (el Congreso cambió el nombre por un apodo). nombre_norm del voto -> nombre en la lista actual.
+MANUALES = {
+    "antonio conde guillermo ralda": "Willy Ralda",   # desde nov. 2026 el sitio lo lista como «Willy Ralda»; mismo diputado de CABAL
+}
+
 
 def palabras(norm):
     return {t for t in norm.split() if t not in PARTICULAS}
@@ -22,6 +27,10 @@ def main(rehacer=False):
     c = conn()
     if rehacer:
         c.execute("DELETE FROM alias_nombre")
+    for nn, nombre in MANUALES.items():
+        fila = c.execute("SELECT id FROM diputados WHERE nombre = ?", (nombre,)).fetchone()
+        if fila:
+            c.execute("INSERT OR REPLACE INTO alias_nombre VALUES(?,?,?)", (nn, fila[0], "manual"))
     roster = [(i, n, nn, palabras(nn)) for i, n, nn in c.execute("SELECT id, nombre, nombre_norm FROM diputados")]
     ya = {r[0] for r in c.execute("SELECT nombre_norm FROM alias_nombre")}
     pendientes = c.execute("""SELECT v.nombre_norm, MIN(v.diputado_nombre), COUNT(*), MIN(vt.fecha), MAX(vt.fecha)
